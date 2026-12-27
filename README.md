@@ -10,9 +10,9 @@
 ## Pembagian Tugas
 | Nama | Peran | Bagian |
 |---|---|---|
-| (isi na | Lead Back End | `database/`, `backend/` |
-| Jaezah Rahma | Back End dan Integrasi JS | `assets/js/` |
-| Mutmainnah | Lead Front End dan Presentasi | `index.html`, `assets/css/` |
+| Rifyah al-azizah | Lead Back End | `database/`, `backend/` |
+| Jaezah Rahma Aulia | Back End dan Integrasi JS | `assets/js/` |
+| Muthmainnah Nur Khair| Lead Front End dan Presentasi | `index.html`, `assets/css/` |
 
 ## Kontrak API
 | Operasi | Metode | File | Data dikirim | Status |
