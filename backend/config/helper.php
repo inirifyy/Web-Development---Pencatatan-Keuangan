@@ -2,6 +2,8 @@
 // Respons JSON, penanganan kesalahan, dan validasi untuk semua endpoint
 require_once __DIR__ . '/koneksi.php';
 ini_set('display_errors', '0');
+require_once __DIR__ . '/../middleware/log.php';
+middlewareLog();
 
 function kirim(int $status, string $pesan, $data = null): void
 {
@@ -90,7 +92,7 @@ function validasi_transaksi(array $input): array
     if (!$cek || $cek->format('Y-m-d') !== $tanggal) {
         kirim(400, 'Tanggal tidak valid (format YYYY-MM-DD).');
     }
-    $kategori = $input['kategori'] ?? '';
+    $kategori = $input['kategori'] ?? 'Lainnya';
     if (!in_array($kategori, KATEGORI[$jenis], true)) {
         kirim(400, 'Kategori tidak sesuai dengan jenis transaksi.');
     }

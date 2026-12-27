@@ -10,9 +10,9 @@
 ## Pembagian Tugas
 | Nama | Peran | Bagian |
 |---|---|---|
-| (isi namamu) | Lead Back End | `database/`, `backend/` |
-| Jaezah Rahma | Back End dan Integrasi JS | `assets/js/` |
-| Mutmainnah | Lead Front End dan Presentasi | `index.html`, `assets/css/` |
+| Rifyah al-azizah | Lead Back End | `database/`, `backend/` |
+| Jaezah Rahma Aulia | Back End dan Integrasi JS | `assets/js/` |
+| Muthmainnah Nur Khair| Lead Front End dan Presentasi | `index.html`, `assets/css/` |
 
 ## Kontrak API
 | Operasi | Metode | File | Data dikirim | Status |
@@ -51,6 +51,18 @@ Contoh respons `read.php`:
 | Target | `target.php` | GET; POST: nama, nominal_target, terkumpul; PUT: id + data POST; DELETE: id |
 | Rekap | `rekap.php` | GET `?bulan=` |
 | Ekspor CSV | `ekspor.php` | GET |
+
+## Autentikasi
+Semua endpoint transaksi dan fitur wajib login (401 jika belum). Sesi PHP, diperiksa oleh `backend/middleware/auth.php`.
+
+| Endpoint | Metode | Data |
+|---|---|---|
+| `auth.php?aksi=sesi` | GET | - |
+| `auth.php?aksi=daftar` | POST | nama, email, password (8-72 karakter) |
+| `auth.php?aksi=masuk` | POST | email, password |
+| `auth.php?aksi=keluar` | POST | `{}` |
+
+Akun contoh: mahasiswa@kelompok4.test / Mahasiswa#123
 
 ## Cara Menjalankan Lokal
 1. Taruh folder proyek di `C:\xampp\htdocs\web_pencatatan_uang`.
