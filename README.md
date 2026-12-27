@@ -1,6 +1,4 @@
-# Web-Development---Pencatatan-Keuangan
-Web pencatatan kelompok 3 - Web Development
-
+# Web Pencatatan Uang Harian
 
 ## PRD Singkat
 - **Tujuan:** mencatat pemasukan dan pengeluaran harian serta memantau saldo.
@@ -12,16 +10,16 @@ Web pencatatan kelompok 3 - Web Development
 ## Pembagian Tugas
 | Nama | Peran | Bagian |
 |---|---|---|
-| Rifyah al-azizah | Lead Back End | `database/`, `backend/` |
-| Jaezah Rahma Aulia | Back End dan Integrasi JS | `assets/js/` |
-| Mutmainnah Nur Khair | Lead Front End dan Presentasi | `index.html`, `assets/css/` |
+| (isi namamu) | Lead Back End | `database/`, `backend/` |
+| Jaezah Rahma | Back End dan Integrasi JS | `assets/js/` |
+| Mutmainnah | Lead Front End dan Presentasi | `index.html`, `assets/css/` |
 
 ## Kontrak API
 | Operasi | Metode | File | Data dikirim | Status |
 |---|---|---|---|---|
 | Lihat | GET | `backend/api/read.php` | opsional `?jenis=` | 200, 400 |
-| Tambah | POST | `backend/api/create.php` | keterangan, nominal, jenis, tanggal | 201, 400 |
-| Ubah | PUT/POST | `backend/api/update.php` | id, keterangan, nominal, jenis, tanggal | 200, 400, 404 |
+| Tambah | POST | `backend/api/create.php` | keterangan, nominal, jenis, tanggal, kategori | 201, 400 |
+| Ubah | PUT/POST | `backend/api/update.php` | id, keterangan, nominal, jenis, tanggal, kategori | 200, 400, 404 |
 | Hapus | DELETE/POST | `backend/api/delete.php` | id | 200, 400, 404 |
 
 Data dikirim sebagai JSON (`Content-Type: application/json`). Metode salah dibalas 405, kesalahan server 500.
@@ -43,6 +41,16 @@ Contoh respons `read.php`:
   }
 }
 ```
+
+`read.php` dan `ekspor.php` menerima `?bulan=YYYY-MM` (opsional).
+
+| Fitur | File | Metode dan data |
+|---|---|---|
+| Kategori | `kategori.php` | GET |
+| Anggaran | `anggaran.php` | GET `?bulan=`; POST/PUT: bulan, batas; DELETE: bulan |
+| Target | `target.php` | GET; POST: nama, nominal_target, terkumpul; PUT: id + data POST; DELETE: id |
+| Rekap | `rekap.php` | GET `?bulan=` |
+| Ekspor CSV | `ekspor.php` | GET |
 
 ## Cara Menjalankan Lokal
 1. Taruh folder proyek di `C:\xampp\htdocs\web_pencatatan_uang`.
