@@ -17,7 +17,7 @@
 ## Kontrak API
 | Operasi | Metode | File | Data dikirim | Status |
 |---|---|---|---|---|
-| Lihat | GET | `backend/api/read.php` | opsional `?jenis=` | 200, 400 |
+| Lihat | GET | `backend/api/read.php` | opsional `?jenis=` dan `?bulan=` | 200, 400 |
 | Tambah | POST | `backend/api/create.php` | keterangan, nominal, jenis, tanggal, kategori | 201, 400 |
 | Ubah | PUT/POST | `backend/api/update.php` | id, keterangan, nominal, jenis, tanggal, kategori | 200, 400, 404 |
 | Hapus | DELETE/POST | `backend/api/delete.php` | id | 200, 400, 404 |
