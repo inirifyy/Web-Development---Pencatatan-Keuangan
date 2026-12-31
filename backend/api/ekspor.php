@@ -13,11 +13,11 @@ header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="transaksi' . ($bulan ? "_$bulan" : '') . '.csv"');
 $out = fopen('php://output', 'w');
 fwrite($out, "\xEF\xBB\xBF"); // agar Excel membaca UTF-8
-fputcsv($out, ['Tanggal', 'Keterangan', 'Jenis', 'Kategori', 'Nominal'], ';', '"', '');
+fputcsv($out, ['Tanggal', 'Keterangan', 'Jenis', 'Kategori', 'Nominal'], ',', '"', '');
 foreach ($stmt as $baris) {
     // Cegah teks dijalankan sebagai rumus Excel
     if (preg_match('/^[=+\-@\t\r]/', $baris['keterangan'])) {
         $baris['keterangan'] = "'" . $baris['keterangan'];
     }
-    fputcsv($out, array_values($baris), ';', '"', '');
+    fputcsv($out, array_values($baris), ',', '"', '');
 }
