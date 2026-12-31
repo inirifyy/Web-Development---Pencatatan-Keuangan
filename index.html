@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MonTrack — Money Tracker</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="Assets/css/style.css">
 </head>
 <body>
   <div class="bingkai-luar">
@@ -129,12 +129,17 @@
                 <label>Batas <input type="number" id="anggaran-batas" min="1" required></label>
                 <button type="submit" class="btn primary">Simpan</button>
               </form>
+              <progress id="progress-anggaran" max="100" value="0"></progress>
               <div id="info-anggaran" class="catatan-kecil"></div>
             </article>
 
             <article id="rekap" class="card">
               <h2>Rekap</h2>
               <div id="isi-rekap" class="catatan-kecil">Pilih bulan untuk melihat rekap.</div>
+              <div class="grafik-grid">
+                <div id="grafik-donat"></div>
+                <div id="grafik-tren"></div>
+              </div>
             </article>
           </div>
 
@@ -158,6 +163,6 @@
     </footer>
   </div>
 
-  <script src="assets/js/script.js"></script>
+  <script src="Assets/js/script.js"></script>
 </body>
 </html>
