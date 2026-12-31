@@ -98,3 +98,41 @@ function validasi_transaksi(array $input): array
     }
     return [$keterangan, $nominal, $jenis, $tanggal, $kategori];
 }
+
+function ringkasan_saldo(PDO $db, int $uid): array
+{
+    $stmt = $db->prepare("
+        SELECT
+            COALESCE(SUM(CASE
+                WHEN jenis = 'pemasukan' THEN nominal
+            END), 0) AS masuk,
+
+            COALESCE(SUM(CASE
+                WHEN jenis = 'pengeluaran' THEN nominal
+            END), 0) AS keluar,
+
+            (
+                SELECT COALESCE(SUM(terkumpul), 0)
+                FROM target
+                WHERE user_id = ?
+            ) AS tabungan
+
+        FROM transaksi
+        WHERE user_id = ?
+    ");
+
+    $stmt->execute([$uid, $uid]);
+    $data = $stmt->fetch();
+
+    $masuk = (int) $data['masuk'];
+    $keluar = (int) $data['keluar'];
+    $tabungan = (int) $data['tabungan'];
+
+    return [
+        'total_pemasukan' => $masuk,
+        'total_pengeluaran' => $keluar,
+        'total_tabungan' => $tabungan,
+        'saldo_total' => $masuk - $keluar,
+        'saldo' => $masuk - $keluar - $tabungan
+    ];
+}

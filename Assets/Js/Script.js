@@ -153,13 +153,14 @@ $('jenis').addEventListener('change', isiKategori);
 async function muatTransaksi() {
   const filter = new URLSearchParams({
     jenis: $('filter-jenis').value,
-    bulan: $('filter-bulan').value
+    bulan: $('filter-bulan').value,
   });
   const { data } = await api('read.php?' + filter);
 
   $('sisa-saldo').textContent = rupiah(data.ringkasan.saldo);
   $('total-pemasukan').textContent = rupiah(data.ringkasan.total_pemasukan);
   $('total-pengeluaran').textContent = rupiah(data.ringkasan.total_pengeluaran);
+  $('jatah-harian').textContent = rupiah(data.ringkasan.jatah_harian);
 
   const baris = data.transaksi.map((t) => {
     const tr = buat('tr');
@@ -312,7 +313,7 @@ async function muatTarget() {
         jalankan(async () => {
           pesan((await api('target.php', 'DELETE', { id: t.id })).pesan);
           kosongkanTarget();
-          await muatTarget();
+          await Promise.all([muatTarget(), muatTransaksi()]);
         });
       })
     );
@@ -335,7 +336,7 @@ saatKirim('form-target', async () => {
   });
   pesan(hasil.pesan);
   kosongkanTarget();
-  await muatTarget();
+  await Promise.all([muatTarget(), muatTransaksi()]);
 });
 
 /* ========== 10. MULAI SAAT HALAMAN DIBUKA ========== */
