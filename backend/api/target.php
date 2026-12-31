@@ -7,18 +7,20 @@ cek_metode(['GET', 'POST', 'PUT', 'DELETE']);
 
 $uid = middlewareAuth();
 $metode = $_SERVER['REQUEST_METHOD'];
+$aksi = $_GET['aksi'] ?? '';
 $db = koneksi();
 
+// Menampilkan daftar target tabungan
 if ($metode === 'GET') {
-    $q = $db->prepare("
+    $stmt = $db->prepare("
         SELECT id, nama, nominal_target, terkumpul
         FROM target
         WHERE user_id = ?
         ORDER BY id DESC
     ");
 
-    $q->execute([$uid]);
-    $data = $q->fetchAll();
+    $stmt->execute([$uid]);
+    $data = $stmt->fetchAll();
 
     foreach ($data as &$t) {
         $t['persen'] = min(100, (int) floor(
@@ -26,18 +28,73 @@ if ($metode === 'GET') {
         ));
     }
 
-    kirim(200, 'Daftar target.', $data);
+    kirim(200, 'Daftar target tabungan.', $data);
 }
 
 $input = ambil_input();
 
+// Menambahkan uang ke target tabungan
+if ($metode === 'POST' && $aksi === 'nabung') {
+    $id = validasi_id($input);
+    $nominal = validasi_angka(
+        $input['nominal'] ?? null,
+        'Nominal tabungan'
+    );
+
+    $db->beginTransaction();
+
+    $lock = $db->prepare("
+        SELECT id FROM users
+        WHERE id = ? FOR UPDATE
+    ");
+
+    $lock->execute([$uid]);
+    $lock->fetch();
+
+    $cek = $db->prepare("
+        SELECT terkumpul FROM target
+        WHERE id = ? AND user_id = ?
+        FOR UPDATE
+    ");
+
+    $cek->execute([$id, $uid]);
+    $target = $cek->fetch();
+
+    if (!$target) {
+        $db->rollBack();
+        kirim(404, 'Target tidak ditemukan.');
+    }
+
+    $ringkasan = ringkasan_saldo($db, $uid);
+
+    if ($nominal > $ringkasan['saldo']) {
+        $db->rollBack();
+        kirim(400, 'Saldo tidak mencukupi untuk menabung.');
+    }
+
+    $stmt = $db->prepare("
+        UPDATE target
+        SET terkumpul = terkumpul + ?
+        WHERE id = ? AND user_id = ?
+    ");
+
+    $stmt->execute([$nominal, $id, $uid]);
+
+    $db->commit();
+
+    kirim(200, 'Uang berhasil ditambahkan ke tabungan.');
+}
+
+// Menghapus target dan mengembalikan dana ke saldo tersedia
 if ($metode === 'DELETE') {
+    $id = validasi_id($input);
+
     $stmt = $db->prepare("
         DELETE FROM target
         WHERE id = ? AND user_id = ?
     ");
 
-    $stmt->execute([validasi_id($input), $uid]);
+    $stmt->execute([$id, $uid]);
 
     if (!$stmt->rowCount()) {
         kirim(404, 'Target tidak ditemukan.');
@@ -46,6 +103,7 @@ if ($metode === 'DELETE') {
     kirim(200, 'Target dihapus. Dana kembali ke saldo tersedia.');
 }
 
+// Validasi target
 $nama = is_string($input['nama'] ?? null)
     ? trim($input['nama'])
     : '';
@@ -59,77 +117,41 @@ $nominal = validasi_angka(
     'Nominal target'
 );
 
-$terkumpul = validasi_angka(
-    $input['terkumpul'] ?? 0,
-    'Uang terkumpul',
-    0
-);
-
-$id = $metode === 'PUT' ? validasi_id($input) : null;
-
-$db->beginTransaction();
-
-// Mencegah alokasi tabungan bersamaan untuk pengguna yang sama
-$lock = $db->prepare("SELECT id FROM users WHERE id = ? FOR UPDATE");
-$lock->execute([$uid]);
-$lock->fetch();
-
-$tabunganLama = 0;
-
-if ($metode === 'PUT') {
-    $cek = $db->prepare("
-        SELECT terkumpul FROM target
-        WHERE id = ? AND user_id = ?
-        FOR UPDATE
-    ");
-
-    $cek->execute([$id, $uid]);
-    $lama = $cek->fetch();
-
-    if (!$lama) {
-        $db->rollBack();
-        kirim(404, 'Target tidak ditemukan.');
-    }
-
-    $tabunganLama = (int) $lama['terkumpul'];
-}
-
-$ringkasan = ringkasan_saldo($db, $uid);
-$saldo = $ringkasan['saldo'];
-
-// Hanya menghitung selisih tabungan baru dan lama
-$tambahan = $terkumpul - $tabunganLama;
-
-if ($tambahan > 0 && $tambahan > $saldo) {
-    $db->rollBack();
-    kirim(400, 'Saldo tidak mencukupi untuk menabung.');
-}
-
+// Membuat target baru dengan tabungan awal Rp0
 if ($metode === 'POST') {
     $stmt = $db->prepare("
         INSERT INTO target
         (nama, nominal_target, terkumpul, user_id)
-        VALUES (?, ?, ?, ?)
+        VALUES (?, ?, 0, ?)
     ");
 
-    $stmt->execute([$nama, $nominal, $terkumpul, $uid]);
-    $id = (int) $db->lastInsertId();
-
-    $db->commit();
+    $stmt->execute([$nama, $nominal, $uid]);
 
     kirim(201, 'Target tabungan berhasil dibuat.', [
-        'id' => $id
+        'id' => (int) $db->lastInsertId()
     ]);
+}
+
+// Mengubah informasi target tanpa mengubah uang terkumpul
+$id = validasi_id($input);
+
+$cek = $db->prepare("
+    SELECT id FROM target
+    WHERE id = ? AND user_id = ?
+");
+
+$cek->execute([$id, $uid]);
+
+if (!$cek->fetch()) {
+    kirim(404, 'Target tidak ditemukan.');
 }
 
 $stmt = $db->prepare("
     UPDATE target
-    SET nama = ?, nominal_target = ?, terkumpul = ?
+    SET nama = ?, nominal_target = ?
     WHERE id = ? AND user_id = ?
 ");
 
-$stmt->execute([$nama, $nominal, $terkumpul, $id, $uid]);
+$stmt->execute([$nama, $nominal, $id, $uid]);
 
-$db->commit();
-
-kirim(200, 'Target tabungan berhasil diperbarui.');
+kirim(200, 'Target berhasil diperbarui.');
