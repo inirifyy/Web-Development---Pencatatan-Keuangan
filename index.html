@@ -143,17 +143,28 @@
             </article>
           </div>
 
-          <article id="target" class="card">
-            <h2>Target Tabungan</h2>
-            <form id="form-target" class="form">
-              <input type="hidden" id="target-id">
-              <label>Nama <input type="text" id="target-nama" required></label>
-              <label>Target (Rp) <input type="number" id="target-nominal" min="1" required></label>
-              <label>Terkumpul <input type="number" id="target-terkumpul" min="0" value="0" required></label>
-              <button type="submit" class="btn primary">Simpan</button>
-            </form>
-            <ul id="daftar-target" class="daftar-target"></ul>
-          </article>
+          
+    <article id="target" class="card">
+    <h2>Target Tabungan</h2>
+    <form id="form-target" class="form">
+        <label>Nama Tabungan
+            <input type="text" id="target-nama"
+                placeholder="Contoh: Laptop baru"
+                maxlength="100" required>
+        </label>
+        <label>Harga / Nominal Target (Rp)
+            <input type="number" id="target-nominal"
+                placeholder="Contoh: 5000000"
+                min="1" required>
+        </label>
+        <button type="submit" class="btn primary">
+            + Buat Target Tabungan
+        </button>
+    </form>
+    <div class="pembatas-target"></div>
+    <h3 class="judul-daftar-target">Daftar Tabungan</h3>
+    <ul id="daftar-target" class="daftar-target"></ul>
+    </article>
         </section>
       </div>
     </main>

@@ -295,49 +295,180 @@ $('anggaran-bulan').addEventListener('change', () =>
   jalankan(() => Promise.all([muatAnggaran(), muatRekap()])));
 
 /* ========== 9. TARGET TABUNGAN (target.php) ========== */
+
+/* ========== 9. TARGET TABUNGAN (target.php) ========== */
+
 async function muatTarget() {
-  const { data } = await api('target.php');
-  $('daftar-target').replaceChildren(...data.map((t) => {
-    const li = buat('li');
-    li.append(
-      buat('div', t.nama + ': ' + rupiah(t.terkumpul) + ' / ' +
-        rupiah(t.nominal_target) + ' (' + t.persen + '%)'),
-      tombol('Ubah', () => {
-        $('target-id').value = t.id;
-        $('target-nama').value = t.nama;
-        $('target-nominal').value = t.nominal_target;
-        $('target-terkumpul').value = t.terkumpul;
-      }),
-      tombol('Hapus', () => {
-        if (!confirm('Hapus target "' + t.nama + '"?')) return;
-        jalankan(async () => {
-          pesan((await api('target.php', 'DELETE', { id: t.id })).pesan);
-          kosongkanTarget();
-          await Promise.all([muatTarget(), muatTransaksi()]);
+    const { data } = await api('target.php');
+
+    const daftar = $('daftar-target');
+    daftar.replaceChildren();
+
+    if (data.length === 0) {
+        daftar.append(buat('li', 'Belum ada target tabungan.'));
+        return;
+    }
+
+    data.forEach((t) => {
+        const li = buat('li');
+        li.className = 'target-card';
+
+        const terkumpul = Number(t.terkumpul);
+        const harga = Number(t.nominal_target);
+        const sisa = Math.max(0, harga - terkumpul);
+        const persen = Math.min(100, terkumpul / harga * 100);
+
+        // Nama target dan persentase
+        const header = buat('div');
+        header.className = 'target-header';
+
+        const nama = buat('strong', t.nama);
+        const persentase = buat('span', persen.toFixed(1) + '%');
+        persentase.className = 'target-persen';
+
+        header.append(nama, persentase);
+
+        // Informasi nominal
+        const info = buat('div');
+        info.className = 'target-info';
+
+        const kotakHarga = buat('div');
+        kotakHarga.append(
+            buat('small', 'Harga target'),
+            buat('strong', rupiah(harga))
+        );
+
+        const kotakTabungan = buat('div');
+        kotakTabungan.className = 'target-terkumpul';
+        kotakTabungan.append(
+            buat('small', 'Uang terkumpul'),
+            buat('strong', rupiah(terkumpul))
+        );
+
+        info.append(kotakHarga, kotakTabungan);
+
+        // Progress bar
+        const progress = document.createElement('progress');
+        progress.max = 100;
+        progress.value = persen;
+        progress.setAttribute('aria-label', 'Progress tabungan ' + t.nama);
+
+        const sisaTarget = buat('small', 'Sisa target: ' + rupiah(sisa));
+
+        // Input nominal tambahan
+        const label = buat('label', 'Nominal yang ingin ditabung (Rp)');
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '1';
+        input.step = '1';
+        input.max = '999999999999';
+        input.placeholder = 'Contoh: 50000';
+
+        label.append(input);
+
+        // Tombol menabung
+        const btnNabung = tombol('+ Nabung', async () => {
+            const nominal = Number(input.value);
+
+            if (!Number.isSafeInteger(nominal) || nominal <= 0) {
+                pesan('Masukkan nominal yang valid.', false);
+                return;
+            }
+
+            btnNabung.disabled = true;
+            btnHapus.disabled = true;
+
+            try {
+                const hasil = await api(
+                    'target.php?aksi=nabung',
+                    'POST',
+                    {
+                        id: Number(t.id),
+                        nominal: nominal
+                    }
+                );
+
+                pesan(hasil.pesan);
+
+                await Promise.all([
+                    muatTarget(),
+                    muatTransaksi()
+                ]);
+            } catch (e) {
+                pesan(e.message, false);
+            } finally {
+                btnNabung.disabled = false;
+                btnHapus.disabled = false;
+            }
         });
-      })
-    );
-    return li;
-  }));
+
+        btnNabung.classList.add('primary');
+
+        // Tombol hapus target
+        const btnHapus = tombol('Hapus', async () => {
+            if (!confirm(
+                'Hapus target "' + t.nama +
+                '" dan kembalikan tabungan ke saldo?'
+            )) return;
+
+            btnNabung.disabled = true;
+            btnHapus.disabled = true;
+
+            try {
+                const hasil = await api(
+                    'target.php',
+                    'DELETE',
+                    { id: Number(t.id) }
+                );
+
+                pesan(hasil.pesan);
+
+                await Promise.all([
+                    muatTarget(),
+                    muatTransaksi()
+                ]);
+            } catch (e) {
+                pesan(e.message, false);
+            } finally {
+                btnNabung.disabled = false;
+                btnHapus.disabled = false;
+            }
+        });
+
+        const aksi = buat('div');
+        aksi.className = 'target-actions';
+        aksi.append(btnNabung, btnHapus);
+
+        li.append(
+            header,
+            info,
+            progress,
+            sisaTarget,
+            label,
+            aksi
+        );
+
+        daftar.append(li);
+    });
 }
 
-function kosongkanTarget() {
-  $('form-target').reset();
-  $('target-id').value = '';
-}
-
+// Membuat target tabungan baru
 saatKirim('form-target', async () => {
-  const id = $('target-id').value;
-  const hasil = await api('target.php', id ? 'PUT' : 'POST', {
-    id: Number(id),
-    nama: $('target-nama').value,
-    nominal_target: Number($('target-nominal').value),
-    terkumpul: Number($('target-terkumpul').value)
-  });
-  pesan(hasil.pesan);
-  kosongkanTarget();
-  await Promise.all([muatTarget(), muatTransaksi()]);
+    const hasil = await api('target.php', 'POST', {
+        nama: $('target-nama').value,
+        nominal_target: Number($('target-nominal').value)
+    });
+
+    pesan(hasil.pesan);
+    $('form-target').reset();
+
+    await Promise.all([
+        muatTarget(),
+        muatTransaksi()
+    ]);
 });
+
 
 /* ========== 10. MULAI SAAT HALAMAN DIBUKA ========== */
 $('tanggal').value = hariIni();
