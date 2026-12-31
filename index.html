@@ -4,11 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MonTrack — Money Tracker</title>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="Assets/css/style.css">
 </head>
 <body>
   <div class="bingkai-luar">
-    <!-- 1. HEADER & STATUS LOGIN -->
     <header class="header">
       <div class="brand-wrap">
         <span class="badge-kafe">KAS HARIAN</span>
@@ -20,11 +19,17 @@
       </div>
     </header>
 
+    <nav class="navbar" aria-label="Navigasi utama">
+      <a href="#ringkasan">Ringkasan</a>
+      <a href="#transaksi">Transaksi</a>
+      <a href="#anggaran">Anggaran</a>
+      <a href="#target">Target</a>
+      <a href="#rekap">Rekap</a>
+    </nav>
+
     <main class="container">
-      <!-- 2. NOTIFIKASI -->
       <div id="pesan-notifikasi" class="alert" role="alert" hidden></div>
 
-      <!-- 3. AUTENTIKASI -->
       <section id="section-auth" class="card auth-box">
         <div class="tabs">
           <button type="button" id="tab-masuk" class="tab active">Masuk</button>
@@ -45,10 +50,8 @@
         </form>
       </section>
 
-      <!-- 4. APLIKASI UTAMA -->
       <div id="app-utama" hidden>
-        <!-- Blok Atas: Ringkasan Tidak Seragam -->
-        <section class="bento-atas">
+        <section id="ringkasan" class="bento-atas">
           <article class="card saldo-utama">
             <small>Sisa Saldo</small>
             <strong id="sisa-saldo">Rp 0</strong>
@@ -61,11 +64,14 @@
             <small>Pengeluaran</small>
             <strong id="total-pengeluaran">Rp 0</strong>
           </article>
+          <article class="card jajan-box">
+            <small>Aman jajan hari ini</small>
+            <strong id="jatah-harian">Rp 0</strong>
+          </article>
         </section>
 
-        <!-- Blok Tengah: Form Input di Kiri, Riwayat Tabel di Kanan -->
-        <section class="bento-tengah">
-          <article class="card form-panel">
+        <section id="transaksi" class="bento-tengah">
+          <article class="card">
             <h2>Catat Transaksi</h2>
             <form id="form-transaksi" class="form">
               <input type="hidden" id="transaksi-id">
@@ -83,7 +89,7 @@
             </form>
           </article>
 
-          <article class="card riwayat-panel">
+          <article class="card">
             <div class="row-between">
               <h2>Riwayat</h2>
               <div class="row-gap">
@@ -114,26 +120,30 @@
           </article>
         </section>
 
-        <!-- Blok Bawah: Anggaran + Rekap di Kiri, Target di Kanan -->
         <section class="bento-bawah">
           <div class="kolom-kiri">
-            <article class="card">
+            <article id="anggaran" class="card">
               <h2>Anggaran Bulanan</h2>
               <form id="form-anggaran" class="form">
                 <label>Bulan <input type="month" id="anggaran-bulan" required></label>
                 <label>Batas <input type="number" id="anggaran-batas" min="1" required></label>
                 <button type="submit" class="btn primary">Simpan</button>
               </form>
+              <progress id="progress-anggaran" max="100" value="0"></progress>
               <div id="info-anggaran" class="catatan-kecil"></div>
             </article>
 
-            <article class="card">
+            <article id="rekap" class="card">
               <h2>Rekap</h2>
               <div id="isi-rekap" class="catatan-kecil">Pilih bulan untuk melihat rekap.</div>
+              <div class="grafik-grid">
+                <div id="grafik-donat"></div>
+                <div id="grafik-tren"></div>
+              </div>
             </article>
           </div>
 
-          <article class="card target-panel">
+          <article id="target" class="card">
             <h2>Target Tabungan</h2>
             <form id="form-target" class="form">
               <input type="hidden" id="target-id">
@@ -153,6 +163,6 @@
     </footer>
   </div>
 
-  <script src="assets/js/script.js"></script>
+  <script src="Assets/js/script.js"></script>
 </body>
 </html>
